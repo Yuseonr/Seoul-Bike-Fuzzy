@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% set script = 'history' %}
+{% block title %}Data historis{% endblock %}
+{% block content %}
+<div class="heading"><h1>Data historis Seoul</h1><p>Telusuri 8.760 observasi per jam dari Desember 2017 sampai November 2018. Waktu yang ditampilkan mengikuti Seoul (KST).</p></div>
+<form id="history-filters" class="panel history-filters">
+  <div class="filter-grid">
+    <label>Mulai<input type="date" name="start" value="{{ start }}" min="{{ start }}" max="{{ end }}" required></label>
+    <label>Sampai<input type="date" name="end" value="{{ end }}" min="{{ start }}" max="{{ end }}" required></label>
+    <label>Bagian data<select name="subset"><option value="all">Semua bagian</option>{% for key, label in subsets.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>Layanan<select name="service"><option value="all">Semua status</option><option value="open">Buka</option><option value="closed">Tutup</option></select></label>
+    <label>Hujan<select name="weather"><option value="all">Semua kondisi</option><option value="dry">Tanpa hujan</option><option value="rain">Hujan &gt; 0 mm</option></select></label>
+  </div>
+  <div class="actions"><button>Terapkan filter</button><button type="reset" class="secondary">Reset filter</button><a class="button secondary" id="download-history" href="/api/history?format=csv" download>Unduh CSV hasil filter</a></div>
+  <p id="history-status" class="note" role="status"></p>
+</form>
+<section class="panel">
+  <h2>Ringkasan observasi terpilih</h2>
+  <div id="history-stats" class="stat-row metric-strip"></div>
+</section>
+<div class="columns">
+  <section class="panel"><h2>Rata-rata penyewaan per jam</h2><p class="note">Setiap batang merangkum observasi pada jam yang sama dari hasil filter.</p><div id="history-hour" class="chart"></div></section>
+  <section class="panel"><h2>Total penyewaan per bulan</h2><p class="note">Total dihitung dari jam yang terpilih. Cek jumlah observasi saat membandingkan bulan.</p><div id="history-month" class="chart"></div></section>
+</div>
+<section class="panel">
+  <div class="section-head"><h2>Observasi per jam</h2><span id="history-page-label" class="note"></span></div>
+  <p class="note table-intro">Buka satu observasi untuk memprediksi ulang dan membandingkannya dengan jumlah aktual. Bagian latih dan validasi ikut digunakan untuk melatih model final.</p>
+  <div id="history-rows"></div>
+  <div class="section-head pagination"><button type="button" class="secondary" id="history-prev">Sebelumnya</button><button type="button" class="secondary" id="history-next">Berikutnya</button></div>
+</section>
+{% endblock %}
