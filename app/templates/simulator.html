@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% set script = 'simulator' %}
+{% block title %}Simulator{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Simulator inferensi</h1>
+  <p>Prediksi penyewaan sepeda per jam di Seoul dari kondisi sekarang, observasi historis, atau masukan sendiri.</p>
+</div>
+<section class="panel current-panel" aria-labelledby="current-heading">
+  <div>
+    <h2 id="current-heading">Prediksi jam ini di Seoul</h2>
+    <p id="seoul-clock" class="clock"></p>
+    <p class="note">Gunakan cuaca per jam dari <a class="table-link" href="https://open-meteo.com/">Open-Meteo</a> atau isi cuaca sendiri. Pilih status layanan sebelum menghitung. Model menggunakan pola penyewaan 2017–2018.</p>
+  </div>
+  <div class="current-controls">
+    <div class="actions"><button type="button" id="current-weather">Ambil cuaca Seoul</button><button type="button" id="current-manual" class="secondary">Pakai jam sekarang</button></div>
+    <p id="weather-status" class="note" role="status"></p>
+  </div>
+</section>
+<div class="sim-layout">
+  <section class="panel">
+    <h2>Kondisi masukan</h2>
+    <form id="simulator">
+      <label for="preset">Contoh historis</label>
+      <select id="preset">
+        <option value="">Masukan manual</option>
+        {% for preset in presets %}<option value="{{ preset.timestamp }}">{{ preset.label }}</option>{% endfor %}
+      </select>
+      <details class="history">
+        <summary>Pilih tanggal dan jam historis</summary>
+        <label for="date">Tanggal di Seoul</label>
+        <input id="date" type="date" min="{{ first_date }}" max="{{ last_date }}" value="{{ initial.timestamp[:10] }}">
+        <label for="observations">Observasi per jam</label>
+        <select id="observations"><option value="">Pilih jam</option></select>
+      </details>
+      {% for key, label, step in [('hour', 'Jam (waktu Seoul)', 1), ('temperature', 'Suhu (°C)', 0.1), ('humidity', 'Kelembapan (%)', 1), ('rainfall', 'Curah hujan (mm)', 0.1)] %}
+      <div class="field">
+        <label for="{{ key }}">{{ label }}</label>
+        <div class="field-pair">
+          <input type="range" aria-label="{{ label }}" data-slider="{{ key }}" min="{{ ranges[key][0] }}" max="{{ 100 if key == 'humidity' else ranges[key][1] }}" step="{{ step }}" value="{{ initial[key] }}">
+          <input type="number" id="{{ key }}" name="{{ key }}" min="{{ limits[key][0] }}" max="{{ limits[key][1] }}" step="{{ 1 if key == 'hour' else 'any' }}" value="{{ initial[key] }}" required>
+        </div>
+      </div>
+      {% endfor %}
+      <label for="operating">Status layanan</label>
+      <select id="operating" name="operating"><option value="true">Buka</option><option value="false">Tutup</option></select>
+      <div class="actions"><button type="submit">Hitung estimasi</button><button type="button" id="reset" class="secondary">Reset</button></div>
+    </form>
+  </section>
+  <div class="result-layout">
+    <section class="panel result" aria-live="polite">
+      <div class="result-top">
+        <div><h2>Estimasi penyewaan</h2><strong id="prediction" class="estimate">—</strong><span class="unit">penyewaan/jam</span></div>
+        <span id="service" class="status-chip"></span>
+      </div>
+      <div id="input-context" class="result-context"></div>
+      <div id="historical" class="stat-row" hidden></div>
+      <p id="historical-context" class="note" hidden></p>
+      <div class="actions"><a class="button secondary" id="to-comparison" href="{{ url_for('dashboard.simulations') }}">Bandingkan skenario ini</a></div>
+      <p id="request-status" role="status">Memuat estimasi…</p>
+      <p id="warnings" class="warning" hidden></p>
+    </section>
+    <section class="panel">
+      <div class="section-head"><h2>Keanggotaan dan aktivasi</h2><span id="dominant" class="status-chip"></span></div>
+      <div id="activation" class="chart short" aria-label="Bobot Sugeno dan membership FCM"></div>
+      <p id="activation-note" class="note">Membership FCM mengukur kedekatan ke centroid. Bobot Sugeno menentukan kontribusi consequent.</p>
+    </section>
+  </div>
+</div>
+<section class="panel">
+  <div class="section-head">
+    <h2>Fungsi keanggotaan Gaussian</h2>
+    <select id="feature" aria-label="Fitur Gaussian">
+      <option value="2">Suhu</option><option value="0">Jam · sinus</option><option value="1">Jam · kosinus</option>
+      <option value="3">Kelembapan</option><option value="4">Hujan (mm)</option><option value="5">Hujan · ln(1+R)</option>
+    </select>
+  </div>
+  <div id="gaussian" class="chart" aria-label="Kurva keanggotaan Gaussian"></div>
+  <p class="note">Garis vertikal menandai input aktif. Setiap titik menunjukkan nilai membership pada satu aturan.</p>
+</section>
+<section class="panel" id="detail">
+  <div class="section-head"><h2>Detail perhitungan</h2><select id="rule" aria-label="Aturan untuk substitusi"></select></div>
+  <p id="trace-note" class="warning" hidden>Simulasi hipotetis apabila layanan buka</p>
+  {% for id, label in [('transform', 'Transformasi dan standardisasi'), ('fuzzy', 'Fuzzifikasi Gaussian'), ('firing', 'Membership FCM dan aktivasi Sugeno'), ('consequent', 'Consequent dan kontribusi'), ('aggregate', 'Agregasi dan keputusan')] %}
+  <details class="trace" {% if id == 'aggregate' %}open{% endif %}>
+    <summary>{{ label }}</summary>
+    <div id="{{ id }}-formula" class="formula"></div>
+    {% if id in ['fuzzy', 'consequent'] %}<div id="{{ id }}-chart" class="chart short"></div>{% endif %}
+    <div id="{{ id }}-table"{% if id == 'aggregate' %} class="stat-row"{% endif %}></div>
+  </details>
+  {% endfor %}
+  <details class="trace"><summary>Lihat presisi penuh</summary><pre id="precision"></pre></details>
+</section>
+<script type="application/json" id="initial">{{ initial|tojson }}</script>
+{% endblock %}
