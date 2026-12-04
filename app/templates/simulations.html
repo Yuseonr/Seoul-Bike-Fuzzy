@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% set script = 'simulations' %}
+{% block title %}Simulasi{% endblock %}
+{% block content %}
+<div class="heading"><h1>Bandingkan skenario</h1><p>Ubah jam, cuaca, atau status layanan dan lihat dampaknya pada estimasi model.</p></div>
+<form id="compare-form">
+  <div class="columns">
+  {% for case, rain in [('A', 0), ('B', 5)] %}
+    <section class="panel scenario-card scenario-{{ case|lower }}" aria-labelledby="title-{{ case }}">
+      <h2 id="title-{{ case }}">Skenario {{ case }}</h2>
+      <div class="scenario-inputs">
+        {% for key, label, value, step in [('hour', 'Jam Seoul (0–23)', 17, 1), ('temperature', 'Suhu (°C)', 20, 'any'), ('humidity', 'Kelembapan (%)', 65, 'any'), ('rainfall', 'Curah hujan (mm)', rain, 'any')] %}
+        <label>{{ label }}<input type="number" name="{{ case }}-{{ key }}" min="{{ limits[key][0] }}" max="{{ limits[key][1] }}" step="{{ step }}" value="{{ value }}" required></label>
+        {% endfor %}
+        <label>Status layanan<select name="{{ case }}-operating"><option value="true">Buka</option><option value="false">Tutup</option></select></label>
+      </div>
+    </section>
+  {% endfor %}
+  </div>
+  <div class="actions compare-actions"><button type="submit">Bandingkan estimasi</button><button id="copy-a" type="button" class="secondary">Salin A ke B</button><button type="reset" class="secondary">Reset</button></div>
+</form>
+<p id="compare-status" class="note" role="status"></p>
+<section class="panel" id="compare-results" hidden>
+  <h2>Hasil pada jam yang dipilih</h2>
+  <div id="compare-stats" class="stat-row metric-strip"></div>
+  <p id="compare-interpretation"></p>
+  <p id="compare-warning" class="warning" hidden></p>
+  <div id="compare-detail"></div>
+</section>
+<section class="panel">
+  <h2>Profil estimasi 24 jam</h2>
+  <p class="note">Cuaca dan status layanan tetap pada masing-masing skenario. Titik menandai jam yang dipilih. Sumbu waktu mengikuti Seoul (KST).</p>
+  <div id="compare-chart" class="chart tall"></div>
+</section>
+<section class="panel">
+  <h2>Coba perubahan lain</h2>
+  <p>Untuk melihat pengaruh satu masukan, salin A ke B lalu ubah hanya satu nilai. Tinjau permukaan jam dan suhu pada peta panas untuk melihat pola yang lebih luas.</p>
+  <a class="button secondary" href="{{ url_for('dashboard.evaluation') }}#scenario">Buka peta panas jam dan suhu</a>
+</section>
+{% endblock %}
