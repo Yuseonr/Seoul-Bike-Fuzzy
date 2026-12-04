@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% set script = 'evaluation' %}
+{% block title %}Evaluasi{% endblock %}
+{% block content %}
+<div class="heading"><h1>Evaluasi model</h1><p>Bandingkan prediksi dan penyewaan aktual pada 1.272 observasi uji dari 9 Oktober sampai 30 November 2018 (KST).</p></div>
+<p id="error" role="status" hidden></p>
+<section class="panel">
+  <div class="section-head"><h2>Metrik data uji</h2><select id="segment" aria-label="Pilih segmen evaluasi"></select></div>
+  <div id="metrics" class="stat-row metric-strip"></div>
+  <details class="trace">
+    <summary>Cara membaca metrik</summary>
+    <p>MAE adalah rata-rata selisih absolut. RMSE memberi bobot lebih besar pada selisih yang besar. Keduanya memakai satuan penyewaan per jam. R² mengukur kecocokan terhadap variasi jumlah aktual dan tidak tersedia saat semua nilai aktual sama.</p>
+  </details>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Grafik hasil prediksi</h2><select id="diagnostic" aria-label="Pilih grafik evaluasi">
+    <option value="timeline">Aktual dan estimasi · waktu</option><option value="scatter">Aktual dan estimasi · sebaran</option>
+    <option value="residual">Distribusi residual</option><option value="hour">MAE per jam</option>
+  </select></div>
+  <div id="evaluation-chart" class="chart tall"></div><p id="chart-note" class="note"></p>
+</section>
+<section class="panel"><h2>Galat menurut segmen</h2><div id="segments"></div><p class="note">Data mencakup satu kota dan satu tahun. Status layanan tutup memaksa keluaran nol. Segmen hujan memiliki 30 observasi.</p></section>
+<section class="panel">
+  <h2>Peta panas jam dan suhu</h2>
+  <form id="scenario" class="inline-form">
+    <label>Kelembapan (%) <input name="humidity" type="number" min="0" max="100" step="any" required value="60"></label>
+    <label>Hujan (mm) <input name="rainfall" type="number" min="0" max="500" step="any" required value="0"></label>
+    <button>Hitung skenario</button>
+  </form>
+  <p id="scenario-status" role="status"></p>
+  <div id="scenario-chart" class="chart tall"></div>
+  <p class="note">Grid mencakup jam 0–23 dan suhu −5 hingga 33 °C dengan layanan buka. Pilih sel untuk membuka kondisi tersebut di simulator.</p>
+</section>
+{% endblock %}

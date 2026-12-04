@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% set script = 'clusters' %}
+{% block title %}Clustering{% endblock %}
+{% block content %}
+<div class="heading"><h1>Clustering FCM</h1><p>Lima aturan dibentuk dari 7.289 observasi latih dan validasi saat layanan beroperasi.</p></div>
+<p id="error" role="status" hidden></p>
+<section id="cluster-stats" class="stat-row panel"></section>
+<section class="panel">
+  <div class="section-head"><h2>Proyeksi PCA</h2><select id="cluster-filter" aria-label="Filter aturan"></select></div>
+  <div id="pca" class="chart tall"></div>
+  <p class="note">PCA merangkum lima fitur ke dua sumbu. Warna mengikuti kelompok dengan keanggotaan tertinggi. Pilih titik untuk melihat semua derajat keanggotaannya.</p>
+  <div id="point"></div>
+</section>
+<div class="columns">
+  <section class="panel"><h2>Konvergensi FCM</h2><div id="history" class="chart"></div><p id="convergence" class="note"></p></section>
+  <section class="panel"><h2>Centroid terstandardisasi</h2><div id="centroids" class="chart"></div></section>
+</div>
+<div class="columns">
+  <section class="panel"><h2>Sebaran kelompok</h2><p class="note table-intro">Dominansi dihitung dari nilai keanggotaan terbesar pada semua observasi pembentuk aturan.</p><div id="group-table"></div></section>
+  <section class="panel"><h2>Profil pusat kelompok</h2><p class="note table-intro">Suhu dan kelembapan ditampilkan pada skala aslinya. Curah hujan tetap dalam skala logaritmik.</p><div id="center-table"></div></section>
+</div>
+{% endblock %}

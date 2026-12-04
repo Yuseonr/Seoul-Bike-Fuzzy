@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% set script = 'parameters' %}
+{% block title %}Parameter{% endblock %}
+{% block content %}
+<div class="heading"><h1>Parameter model</h1><p>Lihat bagaimana pusat kelompok, fungsi keanggotaan, dan keluaran setiap aturan disusun.</p></div>
+<p id="error" role="status" hidden></p>
+<section class="panel"><h2>Konfigurasi final</h2><div id="config" class="stat-row"></div></section>
+<section class="panel"><h2>Basis aturan</h2><p>Bagian kondisi memakai lima fungsi Gaussian untuk mengukur kecocokan masukan. Bagian keluaran menjumlahkan lima fitur terstandardisasi dengan koefisien masing-masing aturan.</p><div id="rules"></div></section>
+<section class="panel">
+  <div class="section-head"><h2>Kondisi aturan Gaussian</h2><select id="scale" aria-label="Skala parameter"><option value="standard">Ruang standar</option><option value="feature">Skala fitur</option></select></div>
+  <p>Pusat mengikuti centroid FCM. Dispersi berbobot dibatasi minimal 0,25 pada ruang standar, lalu dikalikan γ untuk memperoleh lebar efektif.</p>
+  <div id="antecedent"></div>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Koefisien keluaran Ridge-LSE</h2><select id="parameter-rule" aria-label="Pilih aturan"></select></div>
+  <div id="theta"></div><div id="equation" class="formula"></div>
+  <p id="consequent-source" class="note"></p>
+  <div id="ridge" class="formula"></div>
+  <p class="note">P memberi penalti pada koefisien fitur untuk membantu mengendalikan besarnya nilai. Stabilisasi ε berlaku pada semua koefisien.</p>
+  <details class="trace"><summary>Contoh satu baris matriks desain Φ</summary><div id="design"></div></details>
+</section>
+<section class="panel"><h2>Standardisasi</h2><div id="standardization"></div><p class="note">Rata-rata dan skala dihitung dari seluruh data latih dan validasi, termasuk jam layanan tutup.</p></section>
+{% endblock %}
