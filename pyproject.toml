@@ -1,0 +1,25 @@
+[project]
+name = "seoul-bike-fuzzy"
+version = "0.1.0"
+description = "Dashboard inferensi FCM–Sugeno untuk Seoul Bike Sharing Demand"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "flask>=3.1,<4",
+    "numpy>=2.2,<3",
+    "pandas>=2.2,<4",
+    "scipy>=1.15,<2",
+    "scikit-learn==1.7.2",
+    "plotly>=6,<7",
+    "threadpoolctl>=3.6,<4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["docs/*.ipynb"]
